@@ -1,8 +1,15 @@
 @using Aiursoft.UiStack.Layout
+@using Microsoft.AspNetCore.Hosting
+@inject IWebHostEnvironment WebHostEnvironment
 @model Aiursoft.UiStack.Layout.UiStackLayoutViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, Aiursoft.UiStack
 @{
-    @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
-    @addTagHelper *, Aiursoft.UiStack
+    var webRoot = WebHostEnvironment.WebRootFileProvider;
+    var hasFaviconIco = webRoot.GetFileInfo("favicon.ico").Exists;
+    var hasFaviconSvg = webRoot.GetFileInfo("favicon.svg").Exists;
+    var hasFaviconPng96 = webRoot.GetFileInfo("favicon-96x96.png").Exists;
+    var hasAppleTouchIcon = webRoot.GetFileInfo("apple-touch-icon.png").Exists;
 }
 <!DOCTYPE html>
 <html lang="@Model.Language"
@@ -39,7 +46,22 @@
             }
         }
     }
-    <link rel="shortcut icon" href="~/favicon.svg">
+    @if (hasFaviconIco)
+    {
+        <link rel="icon" href="@Url.Content("~/favicon.ico")" sizes="48x48">
+    }
+    @if (hasFaviconSvg || (!hasFaviconIco && !hasFaviconPng96))
+    {
+        <link rel="icon" type="image/svg+xml" href="@Url.Content("~/favicon.svg")">
+    }
+    @if (hasFaviconPng96)
+    {
+        <link rel="icon" type="image/png" sizes="96x96" href="@Url.Content("~/favicon-96x96.png")">
+    }
+    @if (hasAppleTouchIcon)
+    {
+        <link rel="apple-touch-icon" sizes="180x180" href="@Url.Content("~/apple-touch-icon.png")">
+    }
     @(await RenderSectionAsync("head", required: false))
     <link href="@Url.Content("~/node_modules/@aiursoft/uistack/dist/css/app.css")" rel="stylesheet">
     @(await RenderSectionAsync("styles", required: false))
