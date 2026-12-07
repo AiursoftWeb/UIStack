@@ -53,6 +53,8 @@ public class UiStackLayoutViewModel
     public UiSidebarPosition SidebarPosition { get; set; } = UiSidebarPosition.Left;
     public UiSidebarBehavior SidebarBehavior { get; set; } = UiSidebarBehavior.Sticky;
 
+    public UiStackSeoViewModel? Seo { get; set; }
+
     public FooterMenuViewModel? FooterMenu { get; set; }
 
     public SidebarViewModel? Sidebar { get; set; }
