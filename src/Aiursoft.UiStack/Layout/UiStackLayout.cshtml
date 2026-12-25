@@ -10,6 +10,8 @@
     var hasFaviconSvg = webRoot.GetFileInfo("favicon.svg").Exists;
     var hasFaviconPng96 = webRoot.GetFileInfo("favicon-96x96.png").Exists;
     var hasAppleTouchIcon = webRoot.GetFileInfo("apple-touch-icon.png").Exists;
+    var hasRtlStylesheet = webRoot.GetFileInfo(UiStackLayoutViewModel.RtlStylesheetRelativePath).Exists;
+    var stylesheetRelativePath = UiStackLayoutViewModel.ResolveStylesheetRelativePath(Model.Direction, hasRtlStylesheet);
 }
 <!DOCTYPE html>
 <html lang="@Model.Language"
@@ -63,7 +65,7 @@
         <link rel="apple-touch-icon" sizes="180x180" href="@Url.Content("~/apple-touch-icon.png")">
     }
     @(await RenderSectionAsync("head", required: false))
-    <link href="@Url.Content("~/node_modules/@aiursoft/uistack/dist/css/app.css")" rel="stylesheet">
+    <link href="@Url.Content($"~/{stylesheetRelativePath}")" rel="stylesheet">
     @(await RenderSectionAsync("styles", required: false))
 </head>
 

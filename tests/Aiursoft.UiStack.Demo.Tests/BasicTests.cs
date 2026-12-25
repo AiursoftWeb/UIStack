@@ -57,4 +57,63 @@ public class BasicTests
         response.EnsureSuccessStatusCode();
         Assert.IsTrue((await response.Content.ReadAsByteArrayAsync()).Length > 0);
     }
+
+    [TestMethod]
+    [DataRow("ltr", false, Layout.UiStackLayoutViewModel.LtrStylesheetRelativePath)]
+    [DataRow("ltr", true, Layout.UiStackLayoutViewModel.LtrStylesheetRelativePath)]
+    [DataRow("rtl", false, Layout.UiStackLayoutViewModel.LtrStylesheetRelativePath)]
+    [DataRow("rtl", true, Layout.UiStackLayoutViewModel.RtlStylesheetRelativePath)]
+    [DataRow("RTL", true, Layout.UiStackLayoutViewModel.RtlStylesheetRelativePath)]
+    [DataRow(null, true, Layout.UiStackLayoutViewModel.LtrStylesheetRelativePath)]
+    public void TestResolveStylesheetRelativePath(string? direction, bool hasRtlStylesheet, string expected)
+    {
+        Assert.AreEqual(expected, Layout.UiStackLayoutViewModel.ResolveStylesheetRelativePath(direction, hasRtlStylesheet));
+    }
+
+    [TestMethod]
+    public async Task TestGetHomeRtlFallbackWhenRtlCssMissing()
+    {
+        var response = await _http.GetAsync($"{_endpointUrl}/?dir=rtl");
+        response.EnsureSuccessStatusCode();
+        var html = await response.Content.ReadAsStringAsync();
+        StringAssert.Contains(html, "dir=\"rtl\"");
+        StringAssert.Contains(html, "/node_modules/@aiursoft/uistack/dist/css/app.css");
+    }
+
+    [TestMethod]
+    public async Task TestGetHomeRtlUsesRtlStylesheetWhenPresent()
+    {
+        var env = (Microsoft.AspNetCore.Hosting.IWebHostEnvironment)_server!.Services.GetService(typeof(Microsoft.AspNetCore.Hosting.IWebHostEnvironment))!;
+        var rtlPath = Path.Combine(env.WebRootPath, "node_modules", "@aiursoft", "uistack", "dist", "css", "app.rtl.css");
+        var existed = File.Exists(rtlPath);
+        if (!existed)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(rtlPath)!);
+            await File.WriteAllTextAsync(rtlPath, "/* test rtl stylesheet */");
+        }
+
+        try
+        {
+            var rtlResponse = await _http.GetAsync($"{_endpointUrl}/?dir=rtl");
+            rtlResponse.EnsureSuccessStatusCode();
+            var rtlHtml = await rtlResponse.Content.ReadAsStringAsync();
+            StringAssert.Contains(rtlHtml, "dir=\"rtl\"");
+            StringAssert.Contains(rtlHtml, "/node_modules/@aiursoft/uistack/dist/css/app.rtl.css");
+
+            var cssResponse = await _http.GetAsync($"{_endpointUrl}/node_modules/@aiursoft/uistack/dist/css/app.rtl.css");
+            cssResponse.EnsureSuccessStatusCode();
+
+            var ltrResponse = await _http.GetAsync(_endpointUrl);
+            ltrResponse.EnsureSuccessStatusCode();
+            var ltrHtml = await ltrResponse.Content.ReadAsStringAsync();
+            StringAssert.Contains(ltrHtml, "/node_modules/@aiursoft/uistack/dist/css/app.css");
+        }
+        finally
+        {
+            if (!existed && File.Exists(rtlPath))
+            {
+                File.Delete(rtlPath);
+            }
+        }
+    }
 }

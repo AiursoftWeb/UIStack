@@ -7,12 +7,17 @@ namespace Aiursoft.UiStack.Demo.Controllers;
 
 public class HomeController(LayoutSettingsConfigure layout) : Controller
 {
-    public IActionResult Index()
+    public IActionResult Index(string? dir = null)
     {
         var model = new IndexViewModel
         {
             PageTitle = "Index"
         };
+        if (string.Equals(dir, "rtl", StringComparison.OrdinalIgnoreCase))
+        {
+            model.Direction = "rtl";
+            model.Language = "ar-SA";
+        }
         layout.ConfigureLayout(model);
         return this.UiStackView(model);
     }

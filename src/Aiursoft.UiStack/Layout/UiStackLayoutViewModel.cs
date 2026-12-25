@@ -39,6 +39,14 @@ public enum UiSidebarBehavior
 
 public class UiStackLayoutViewModel
 {
+    public const string LtrStylesheetRelativePath = "node_modules/@aiursoft/uistack/dist/css/app.css";
+    public const string RtlStylesheetRelativePath = "node_modules/@aiursoft/uistack/dist/css/app.rtl.css";
+
+    public static string ResolveStylesheetRelativePath(string? direction, bool hasRtlStylesheet) =>
+        string.Equals(direction, "rtl", StringComparison.OrdinalIgnoreCase) && hasRtlStylesheet
+            ? RtlStylesheetRelativePath
+            : LtrStylesheetRelativePath;
+
     public string? PageTitle { get; set; }
     public string? AppName { get; set; }
 
