@@ -73,11 +73,30 @@ public class BasicTests
     [TestMethod]
     public async Task TestGetHomeRtlFallbackWhenRtlCssMissing()
     {
-        var response = await _http.GetAsync($"{_endpointUrl}/?dir=rtl");
-        response.EnsureSuccessStatusCode();
-        var html = await response.Content.ReadAsStringAsync();
-        StringAssert.Contains(html, "dir=\"rtl\"");
-        StringAssert.Contains(html, "/node_modules/@aiursoft/uistack/dist/css/app.css");
+        var env = (Microsoft.AspNetCore.Hosting.IWebHostEnvironment)_server!.Services.GetService(typeof(Microsoft.AspNetCore.Hosting.IWebHostEnvironment))!;
+        var rtlPath = Path.Combine(env.WebRootPath, "node_modules", "@aiursoft", "uistack", "dist", "css", "app.rtl.css");
+        var backupPath = rtlPath + ".testbak";
+        var moved = File.Exists(rtlPath);
+        if (moved)
+        {
+            File.Move(rtlPath, backupPath, overwrite: true);
+        }
+
+        try
+        {
+            var response = await _http.GetAsync($"{_endpointUrl}/?dir=rtl");
+            response.EnsureSuccessStatusCode();
+            var html = await response.Content.ReadAsStringAsync();
+            StringAssert.Contains(html, "dir=\"rtl\"");
+            StringAssert.Contains(html, "/node_modules/@aiursoft/uistack/dist/css/app.css");
+        }
+        finally
+        {
+            if (moved && File.Exists(backupPath))
+            {
+                File.Move(backupPath, rtlPath, overwrite: true);
+            }
+        }
     }
 
     [TestMethod]
