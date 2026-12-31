@@ -1,4 +1,11 @@
 @model Aiursoft.UiStack.Views.Shared.Components.LanguagesDropdown.LanguagesDropdownViewModel
+@{
+    var useStructuredPost = Model.Languages.Any(l => !string.IsNullOrWhiteSpace(l.Culture));
+    var postEndpoint = string.IsNullOrWhiteSpace(Model.SetCultureEndpoint) ? "/Culture/Set" : Model.SetCultureEndpoint;
+    var returnUrl = string.IsNullOrEmpty(Model.ReturnUrl)
+        ? $"{Context.Request.Path}{Context.Request.QueryString}"
+        : Model.ReturnUrl;
+}
 
 <li class="nav-item dropdown">
     <a class="nav-flag dropdown-toggle" href="#" id="languageDropdown" data-bs-toggle="dropdown">
@@ -14,15 +21,51 @@
         }
     </a>
     <div class="dropdown-menu dropdown-menu-end" aria-labelledby="languageDropdown">
-        @foreach (var lang in Model.Languages)
+        @if (useStructuredPost)
         {
-            <a class="dropdown-item" href="@lang.Link">
-                @if (!string.IsNullOrEmpty(lang.FlagUrl))
+            <form method="post" action="@postEndpoint" class="m-0">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@returnUrl"/>
+                @foreach (var lang in Model.Languages)
                 {
-                    <img src="@lang.FlagUrl" alt="@lang.Name" width="20" class="align-middle me-1"/>
+                    <button type="submit" name="culture" value="@lang.Culture" class="dropdown-item">
+                        @if (!string.IsNullOrEmpty(lang.FlagUrl))
+                        {
+                            <img src="@lang.FlagUrl" alt="@lang.Name" width="20" class="align-middle me-1"/>
+                        }
+                        <span class="align-middle">@Localizer[lang.Name]</span>
+                    </button>
                 }
-                <span class="align-middle">@Localizer[lang.Name]</span>
-            </a>
+            </form>
+        }
+        else
+        {
+            @foreach (var lang in Model.Languages)
+            {
+                @if (string.IsNullOrWhiteSpace(lang.Link) || lang.Link == "#")
+                {
+                    <button type="button" class="dropdown-item">
+                        @if (!string.IsNullOrEmpty(lang.FlagUrl))
+                        {
+                            <img src="@lang.FlagUrl" alt="@lang.Name" width="20" class="align-middle me-1"/>
+                        }
+                        <span class="align-middle">@Localizer[lang.Name]</span>
+                    </button>
+                }
+                else
+                {
+                    <form method="post" action="@lang.Link" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="dropdown-item">
+                            @if (!string.IsNullOrEmpty(lang.FlagUrl))
+                            {
+                                <img src="@lang.FlagUrl" alt="@lang.Name" width="20" class="align-middle me-1"/>
+                            }
+                            <span class="align-middle">@Localizer[lang.Name]</span>
+                        </button>
+                    </form>
+                }
+            }
         }
     </div>
 </li>
