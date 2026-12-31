@@ -9,7 +9,7 @@ public class LanguagesDropdownProvider
         SelectedLanguage = new LanguageSelection
         {
             FlagUrl = "/node_modules/@aiursoft/uistack/dist/img/flags/us.png",
-            Link = "#",
+            Culture = "en-US",
             Name = "English - United States"
         },
         Languages =
@@ -17,19 +17,19 @@ public class LanguagesDropdownProvider
             new LanguageSelection
             {
                 FlagUrl = "/node_modules/@aiursoft/uistack/dist/img/flags/us.png",
-                Link = "#",
+                Culture = "en-US",
                 Name = "English - United States"
             },
             new LanguageSelection
             {
                 FlagUrl = "/node_modules/@aiursoft/uistack/dist/img/flags/cn.png",
-                Link = "#",
+                Culture = "zh-CN",
                 Name = "中文 - 简体"
             },
             new LanguageSelection
             {
                 FlagUrl = "/node_modules/@aiursoft/uistack/dist/img/flags/hr.png",
-                Link = "#",
+                Culture = "hr-HR",
                 Name = "Hrvatski"
             }
         ]
