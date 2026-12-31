@@ -47,11 +47,15 @@ public partial class LanguagesDropdownTests
         var dropdownHtml = dropdownMatch.Value;
 
         StringAssert.Contains(dropdownHtml, "<form method=\"post\" action=\"/Culture/Set\" class=\"m-0\">");
-        StringAssert.Contains(dropdownHtml, "name=\"__RequestVerificationToken\"");
         StringAssert.Contains(dropdownHtml, "<input type=\"hidden\" name=\"returnUrl\" value=\"/?tab=overview\"/>");
         StringAssert.Contains(dropdownHtml, "<button type=\"submit\" name=\"culture\" value=\"en-US\" class=\"dropdown-item\">");
         StringAssert.Contains(dropdownHtml, "<button type=\"submit\" name=\"culture\" value=\"zh-CN\" class=\"dropdown-item\">");
         StringAssert.Contains(dropdownHtml, "<button type=\"submit\" name=\"culture\" value=\"hr-HR\" class=\"dropdown-item\">");
+
+        // Must not emit Set-Cookie (e.g. Antiforgery cookie) on anonymous GET pages,
+        // which would break CDN caching and OIDC error-page cookie invariants.
+        Assert.IsFalse(response.Headers.Contains("Set-Cookie"),
+            "Rendering LanguagesDropdown on a GET page must not emit Set-Cookie headers.");
 
         // Ensure no crawlable <a href> link or inline CSP-violating handler/style exists inside the menu.
         Assert.IsFalse(dropdownHtml.Contains("<a ", StringComparison.OrdinalIgnoreCase),

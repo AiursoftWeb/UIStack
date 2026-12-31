@@ -24,7 +24,6 @@
         @if (useStructuredPost)
         {
             <form method="post" action="@postEndpoint" class="m-0">
-                @Html.AntiForgeryToken()
                 <input type="hidden" name="returnUrl" value="@returnUrl"/>
                 @foreach (var lang in Model.Languages)
                 {
@@ -55,7 +54,6 @@
                 else
                 {
                     <form method="post" action="@lang.Link" class="m-0">
-                        @Html.AntiForgeryToken()
                         <button type="submit" class="dropdown-item">
                             @if (!string.IsNullOrEmpty(lang.FlagUrl))
                             {
